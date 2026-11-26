@@ -18,8 +18,12 @@ LINE = (
 
 def main() -> None:
     # 111 characters: inside the 1-200 gate, single line, no padding.
-    assert 1 <= len(LINE) <= 200, len(LINE)
-    assert LINE.strip() == LINE and "\n" not in LINE
+    # Explicit checks, not asserts: asserts vanish under `python -O`,
+    # and the gate must hold in every run, optimized or not.
+    if not 1 <= len(LINE) <= 200:
+        raise ValueError(f"line is {len(LINE)} characters, gate is 1-200")
+    if LINE.strip() != LINE or "\n" in LINE:
+        raise ValueError("line must be a single line with no padding")
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
